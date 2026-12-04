@@ -1,5 +1,35 @@
 # reusable-dependabump
 
+## 2.2.0
+
+### Minor Changes
+
+- [#1801](https://github.com/smartcontractkit/.github/pull/1801)
+  [`64b6b01`](https://github.com/smartcontractkit/.github/commit/64b6b01d4a9313c9da47852bb69537ca21f36770)
+  Thanks [@vreff](https://github.com/vreff)! - List the severity, dependency,
+  fixed version, and advisory for each bump in the pull request body, and
+  include the same summary in the Slack notification.
+
+## 2.1.0
+
+### Minor Changes
+
+- [#1752](https://github.com/smartcontractkit/.github/pull/1752)
+  [`13dfa01`](https://github.com/smartcontractkit/.github/commit/13dfa017327e659979252d5797ec8b71b34f8b55)
+  Thanks [@thomaska](https://github.com/thomaska)! - Add `runs-on` input to pick
+  a runner with a larger disk, for monorepos where tidying every module does not
+  fit on `ubuntu-latest`.
+
+## 2.0.0
+
+### Major Changes
+
+- [#1748](https://github.com/smartcontractkit/.github/pull/1748)
+  [`8b3bbb4`](https://github.com/smartcontractkit/.github/commit/8b3bbb422547abeb5c5dca2d19750915452e028a)
+  Thanks [@chainchad](https://github.com/chainchad)! - Add `gati-profile` input
+  to fetch private Go modules with a GATI token, and `goprivate` to set
+  `GOPRIVATE`. The job now requests `id-token: write`, which callers must grant.
+
 ## 1.0.4
 
 ### Patch Changes
