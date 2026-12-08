@@ -78,6 +78,13 @@ on:
         required: false
         type: boolean
         default: false
+      exempt-pr-labels:
+        description: |
+          Comma separated list of labels that exempt PRs from being considered
+          stale.
+        required: false
+        type: string
+        default: "stale-exempt"
       gati-profile:
         description: |
           GATI v2 token profile to mint the token used instead of GH_TOKEN.
@@ -149,7 +156,6 @@ jobs:
           delete-branch: ${{ inputs.delete-branch }}
           exempt-all-pr-assignees: ${{ inputs.exempt-all-pr-assignees }}
           exempt-draft-pr: ${{ inputs.exempt-draft-pr }}
-          # Comma separated list of labels that exempt issues from being considered stale.
-          exempt-pr-labels: "stale-exempt"
+          exempt-pr-labels: ${{ inputs.exempt-pr-labels }}
           operations-per-run: ${{ inputs.operations-per-run }}
           stale-pr-message: ${{ inputs.stale-pr-message || env.STALE_PR_MESSAGE }}
