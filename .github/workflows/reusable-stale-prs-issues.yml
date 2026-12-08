@@ -138,7 +138,7 @@ jobs:
         with:
           profile: ${{ inputs.gati-profile }}
 
-      - uses: actions/stale@v10
+      - uses: actions/stale@v11
         env:
           CLOSE_PR_MESSAGE: |
             This PR has been automatically closed because it had been stale for > ${{ inputs.days-before-pr-stale }} days.
