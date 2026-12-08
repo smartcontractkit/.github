@@ -97,12 +97,10 @@ jobs:
         with:
           # general inputs
           pnpm-version: "^10.0.0"
-          git-user: app-token-issuer-releng-renovate[bot]
-          git-email: app-token-issuer-releng-renovate[bot]@users.noreply.github.com
+          git-user: gati-app-hardened[bot]
+          git-email: gati-app-hardened[bot]@users.noreply.github.com
+          gati-profile: changesets
           # changesets inputs
           changesets-tag-separator: "/"
           changesets-major-version-tags: "true"
-          # aws inputs
-          aws-region: ${{ secrets.AWS_REGION }}
-          aws-role-arn: ${{ secrets.AWS_OIDC_IAM_ROLE_ARN_GATI }}
-          aws-lambda-url: ${{ secrets.AWS_LAMBDA_URL_GATI }}
+
