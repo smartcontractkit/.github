@@ -28490,6 +28490,9 @@ function debug(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
   process.stdout.write(message + os4.EOL);
 }
@@ -29034,6 +29037,28 @@ function buildChildEnv(inputs, base = process.env) {
   setOrDelete(env, "PR_TRIAGE_AI_BASE_URL", inputs.aiBaseUrl);
   return env;
 }
+var MARK_FAILED_MIN_RELEASE = "v0.0.3";
+function markFailedWarning(detail) {
+  return `Could not mark the pull request as not analyzed: ${detail}. The pr-triage mark-failed command needs ${MARK_FAILED_MIN_RELEASE} or newer; raise the version input if it is pinned below that release.`;
+}
+async function markFailed(binPath, inputs) {
+  if (inputs.dryRun) {
+    return;
+  }
+  try {
+    const exitCode = await exec(binPath, ["mark-failed"], {
+      env: buildChildEnv(inputs),
+      ignoreReturnCode: true
+    });
+    if (exitCode !== 0) {
+      warning(markFailedWarning(`it exited with code ${exitCode}`));
+    }
+  } catch (error2) {
+    warning(
+      markFailedWarning(error2 instanceof Error ? error2.message : String(error2))
+    );
+  }
+}
 async function run() {
   try {
     const inputs = readInputs();
@@ -29043,9 +29068,22 @@ async function run() {
       githubToken: inputs.githubToken,
       releaseToken: inputs.releaseToken
     });
-    await exec(binPath, buildArgs(inputs), {
-      env: buildChildEnv(inputs)
-    });
+    let analyzeError;
+    try {
+      const exitCode = await exec(binPath, buildArgs(inputs), {
+        env: buildChildEnv(inputs),
+        ignoreReturnCode: true
+      });
+      if (exitCode !== 0) {
+        analyzeError = `pr-triage analyze exited with code ${exitCode}`;
+      }
+    } catch (error2) {
+      analyzeError = error2 instanceof Error ? error2.message : String(error2);
+    }
+    if (analyzeError !== void 0) {
+      await markFailed(binPath, inputs);
+      setFailed(analyzeError);
+    }
   } catch (error2) {
     setFailed(error2 instanceof Error ? error2.message : String(error2));
   }

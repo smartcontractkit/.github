@@ -116,6 +116,45 @@ export function buildChildEnv(
   return env;
 }
 
+// The first pr-triage release with `mark-failed`. A pinned earlier release
+// exits non-zero for the unknown command, which only warns.
+export const MARK_FAILED_MIN_RELEASE = "v0.0.3";
+
+function markFailedWarning(detail: string): string {
+  return (
+    `Could not mark the pull request as not analyzed: ${detail}. ` +
+    `The pr-triage mark-failed command needs ${MARK_FAILED_MIN_RELEASE} or ` +
+    `newer; raise the version input if it is pinned below that release.`
+  );
+}
+
+// Mark the current head as not analyzed after a crashed analysis. Any failure
+// here only warns: the job still fails with the analyze error. Dry runs and
+// read-only callers get the flag before reaching this, and their token cannot
+// write, so skip the call.
+export async function markFailed(
+  binPath: string,
+  inputs: ActionInputs,
+): Promise<void> {
+  if (inputs.dryRun) {
+    return;
+  }
+
+  try {
+    const exitCode = await exec.exec(binPath, ["mark-failed"], {
+      env: buildChildEnv(inputs),
+      ignoreReturnCode: true,
+    });
+    if (exitCode !== 0) {
+      core.warning(markFailedWarning(`it exited with code ${exitCode}`));
+    }
+  } catch (error) {
+    core.warning(
+      markFailedWarning(error instanceof Error ? error.message : String(error)),
+    );
+  }
+}
+
 export async function run(): Promise<void> {
   try {
     const inputs = readInputs();
@@ -127,9 +166,23 @@ export async function run(): Promise<void> {
       releaseToken: inputs.releaseToken,
     });
 
-    await exec.exec(binPath, buildArgs(inputs), {
-      env: buildChildEnv(inputs),
-    });
+    let analyzeError: string | undefined;
+    try {
+      const exitCode = await exec.exec(binPath, buildArgs(inputs), {
+        env: buildChildEnv(inputs),
+        ignoreReturnCode: true,
+      });
+      if (exitCode !== 0) {
+        analyzeError = `pr-triage analyze exited with code ${exitCode}`;
+      }
+    } catch (error) {
+      analyzeError = error instanceof Error ? error.message : String(error);
+    }
+
+    if (analyzeError !== undefined) {
+      await markFailed(binPath, inputs);
+      core.setFailed(analyzeError);
+    }
   } catch (error) {
     core.setFailed(error instanceof Error ? error.message : String(error));
   }
