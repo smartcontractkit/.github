@@ -12,6 +12,7 @@ touched:
   - actions/pr-triage/src/__tests__
   - pnpm-lock.yaml
   - workflows/reusable-pr-triage
+closed: "2026-11-20"
 ---
 
 # Add reusable pr-triage action and workflow

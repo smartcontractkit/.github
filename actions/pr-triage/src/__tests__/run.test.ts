@@ -12,6 +12,7 @@ vi.mock("@actions/core", () => ({
   getInput: vi.fn(),
   setSecret: vi.fn(),
   setFailed: vi.fn(),
+  warning: vi.fn(),
   info: vi.fn(),
 }));
 
@@ -36,6 +37,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 import {
+  MARK_FAILED_MIN_RELEASE,
   buildArgs,
   buildChildEnv,
   maskSecrets,
@@ -83,6 +85,23 @@ const publicChecksumsUrl =
 
 function setInputs(values: Record<string, string> = {}): void {
   mockedGetInput.mockImplementation((name: string) => values[name] ?? "");
+}
+
+type ExecOutcome = number | Error;
+
+// Answer each pr-triage subcommand with an outcome; unlisted ones exit 0.
+function mockExecRuns(outcomes: Record<string, ExecOutcome>): void {
+  mockedExec.mockImplementation(async (_binPath: string, args?: string[]) => {
+    const outcome = outcomes[args?.[0] ?? ""] ?? 0;
+    if (outcome instanceof Error) {
+      throw outcome;
+    }
+    return outcome;
+  });
+}
+
+function execCommands(): string[] {
+  return mockedExec.mock.calls.map(([, args]) => (args ?? [])[0] ?? "");
 }
 
 function inputs(overrides: Partial<ActionInputs> = {}): ActionInputs {
@@ -332,6 +351,7 @@ describe("run", () => {
     );
     expect(mockedExec).toHaveBeenCalledWith(BIN_PATH, ["analyze"], {
       env: expect.objectContaining({ GITHUB_TOKEN: "github-secret" }),
+      ignoreReturnCode: true,
     });
     expect(core.setFailed).not.toHaveBeenCalled();
   });
@@ -432,13 +452,104 @@ describe("run", () => {
     expect(mockedExec).not.toHaveBeenCalled();
   });
 
-  it("fails the action when the CLI exits non-zero", async () => {
+  it("marks nothing when analyze succeeds", async () => {
     usePublicDownloads();
-    mockedExec.mockRejectedValue(new Error("pr-triage analyze exited 1"));
+    mockExecRuns({ analyze: 0 });
 
     await run();
 
-    expect(core.setFailed).toHaveBeenCalledWith("pr-triage analyze exited 1");
+    expect(execCommands()).toEqual(["analyze"]);
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(core.warning).not.toHaveBeenCalled();
+  });
+
+  it("marks the head and fails when analyze exits non-zero", async () => {
+    setInputs({
+      "github-token": "github-secret",
+      "release-token": "release-secret",
+    });
+    process.env["INPUT_RELEASE-TOKEN"] = "release-secret";
+    useAuthenticatedDownloads();
+    mockExecRuns({ analyze: 2 });
+
+    await run();
+
+    expect(execCommands()).toEqual(["analyze", "mark-failed"]);
+    expect(mockedExec.mock.calls[1][0]).toBe(BIN_PATH);
+    expect(mockedExec.mock.calls[1][1]).toEqual(["mark-failed"]);
+
+    const analyzeEnv = mockedExec.mock.calls[0][2]?.env ?? {};
+    const markEnv = mockedExec.mock.calls[1][2]?.env ?? {};
+    expect(markEnv).toEqual(analyzeEnv);
+    expect(markEnv).not.toHaveProperty("INPUT_RELEASE-TOKEN");
+    expect(JSON.stringify(markEnv)).not.toContain("release-secret");
+
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage analyze exited with code 2",
+    );
+    expect(core.warning).not.toHaveBeenCalled();
+  });
+
+  it("marks the head and fails when analyze rejects", async () => {
+    usePublicDownloads();
+    mockExecRuns({
+      analyze: new Error("pr-triage analyze was killed by SIGKILL"),
+    });
+
+    await run();
+
+    expect(execCommands()).toEqual(["analyze", "mark-failed"]);
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage analyze was killed by SIGKILL",
+    );
+    expect(core.warning).not.toHaveBeenCalled();
+  });
+
+  it("does not mark on a dry run", async () => {
+    setInputs({ "dry-run": "true" });
+    usePublicDownloads();
+    mockExecRuns({ analyze: 2 });
+
+    await run();
+
+    expect(execCommands()).toEqual(["analyze"]);
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage analyze exited with code 2",
+    );
+    expect(core.warning).not.toHaveBeenCalled();
+  });
+
+  it("warns without masking the analyze error when mark-failed exits non-zero", async () => {
+    usePublicDownloads();
+    mockExecRuns({ analyze: 2, "mark-failed": 1 });
+
+    await run();
+
+    expect(execCommands()).toEqual(["analyze", "mark-failed"]);
+    const warning = vi.mocked(core.warning).mock.calls[0][0] ?? "";
+    expect(warning).toContain("code 1");
+    expect(warning).toContain(MARK_FAILED_MIN_RELEASE);
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage analyze exited with code 2",
+    );
+    expect(core.setFailed).not.toHaveBeenCalledWith(warning);
+  });
+
+  it("warns without masking the analyze error when mark-failed rejects", async () => {
+    usePublicDownloads();
+    mockExecRuns({
+      analyze: 2,
+      "mark-failed": new Error("pr-triage mark-failed was killed by SIGKILL"),
+    });
+
+    await run();
+
+    const warning = vi.mocked(core.warning).mock.calls[0][0] ?? "";
+    expect(warning).toContain("killed by SIGKILL");
+    expect(warning).toContain(MARK_FAILED_MIN_RELEASE);
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage analyze exited with code 2",
+    );
   });
 
   it("fails the action when the checksum does not match", async () => {
@@ -491,5 +602,6 @@ describe("run", () => {
       expect.stringContaining("did not contain a 'pr-triage' binary"),
     );
     expect(mockedExec).not.toHaveBeenCalled();
+    expect(core.warning).not.toHaveBeenCalled();
   });
 });
