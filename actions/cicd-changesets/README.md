@@ -30,10 +30,10 @@ bot-created PRs can run workflows if approved.
 ### GATI (optional)
 
 To issue a token via GATI instead (e.g. to trigger downstream workflows without
-approval, or to commit as an app identity), provide the AWS inputs. When
-`aws-role-arn` is set, GATI is used and `github-token` is ignored. This mode
-requires the calling job to grant `id-token: write` and to have the GATI IAM
-role and lambda URL configured:
+approval, or to commit as an app identity), set `gati-profile` (GATI v2) or the
+AWS inputs (legacy). When either `gati-profile` or `aws-role-arn` is set, GATI
+is used and `github-token` is ignored. This mode requires the calling job to
+grant `id-token: write`:
 
 ```yaml
 permissions:
@@ -41,11 +41,25 @@ permissions:
   contents: read
 ```
 
+#### V1
+
+Requires the GATI IAM role and lambda URL to be configured:
+
 ```yaml
 with:
   aws-region: us-west-2
   aws-role-arn: ${{ secrets.AWS_ROLE_ARN_GATI_CHANGESETS }}
   aws-lambda-url: ${{ secrets.AWS_LAMBDA_URL_GATI }}
+```
+
+#### V2
+
+Pass the configured GATIv2 profile. The `aws-*` inputs are ignored when it is
+set:
+
+```yaml
+with:
+  gati-profile: my-profile
 ```
 
 ## Package manager
