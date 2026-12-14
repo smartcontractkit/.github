@@ -1,5 +1,13 @@
 # reusable-dependabump
 
+## 2.2.3
+
+### Patch Changes
+
+- [#1826](https://github.com/smartcontractkit/.github/pull/1826)
+  [`7a9f3e4`](https://github.com/smartcontractkit/.github/commit/7a9f3e4866f179eb0db081ba2b603c1aa14f83eb)
+  Thanks [@jmank88](https://github.com/jmank88)! - s/version/go-version
+
 ## 2.2.2
 
 ### Patch Changes
