@@ -1,5 +1,14 @@
 # reusable-dependabump
 
+## 2.2.2
+
+### Patch Changes
+
+- [#1824](https://github.com/smartcontractkit/.github/pull/1824)
+  [`da91502`](https://github.com/smartcontractkit/.github/commit/da91502298d96d10b36721251a9ff5e802c3bed0)
+  Thanks [@jmank88](https://github.com/jmank88)! - set major vesrion to ensure
+  we use latest minor & patch
+
 ## 2.2.1
 
 ### Patch Changes
