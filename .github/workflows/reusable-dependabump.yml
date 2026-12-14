@@ -60,6 +60,8 @@ jobs:
 
       - name: Set up Go
         uses: actions/setup-go@v7
+        with:
+          check-latest: 'true'
 
       - name: Setup GitHub Token
         if: inputs.gati-profile != ''
