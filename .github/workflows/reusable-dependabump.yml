@@ -61,6 +61,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
+          version: '1'
           check-latest: 'true'
 
       - name: Setup GitHub Token
