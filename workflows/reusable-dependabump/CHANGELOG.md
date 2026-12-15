@@ -1,5 +1,15 @@
 # reusable-dependabump
 
+## 2.3.0
+
+### Minor Changes
+
+- [#1830](https://github.com/smartcontractkit/.github/pull/1830)
+  [`8efa98a`](https://github.com/smartcontractkit/.github/commit/8efa98a8db68c096e3db76661f139d2676799eeb)
+  Thanks [@vreff](https://github.com/vreff)! - Include the module path for each
+  bump in the pull request body and Slack notification, so the same dependency
+  bumped in multiple Go modules is distinguishable.
+
 ## 2.2.4
 
 ### Patch Changes
