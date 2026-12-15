@@ -130,12 +130,6 @@ jobs:
             }' "$alerts" > "$RUNNER_TEMP/slack-summary.txt"
           awk -F'\t' '{ printf "• `%s` → %s (%s)\n", $4, $5, $1 }' "$alerts" >> "$RUNNER_TEMP/slack-summary.txt"
 
-          {
-            echo "summary<<EOF"
-            cat "$RUNNER_TEMP/slack-summary.txt"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "changed=true" | tee -a "$GITHUB_OUTPUT"
           else
@@ -200,15 +194,30 @@ jobs:
         if: ${{ steps.pr.outcome == 'failure' }}
         run: exit 1
 
+      - name: Build PR Created Message
+        id: pr-message
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          {
+            echo "text<<EOF"
+            echo "Vulnerable dependencies detected in \`${REPO_NAME}\`! :panic: - <${RUN_URL}|Run>"
+            cat "$RUNNER_TEMP/slack-summary.txt"
+            echo "Upgrade PR for review: ${PR_URL}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Notify PR Created
         if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
         uses: slackapi/slack-github-action@af78098f536edbc4de71162a307590698245be95 # v3.0.1
         with:
           method: chat.postMessage
           token: ${{ secrets.SLACK_TOKEN }}
+          # The message is multi-line, so it is JSON-encoded into a quoted scalar: interpolating it
+          # into a YAML block scalar leaves every line after the first unindented and breaks parsing.
           payload: |
             channel: ${{ secrets.SLACK_CHANNEL_ID}}
-            text: |
-              Vulnerable dependencies detected in `${{ github.event.repository.name }}`! :panic: - <${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}|Run>
-              ${{ steps.bump.outputs.summary }}
-              Upgrade PR for review: ${{ steps.pr.outputs.pull-request-url }}
+            text: ${{ toJSON(steps.pr-message.outputs.text) }}
