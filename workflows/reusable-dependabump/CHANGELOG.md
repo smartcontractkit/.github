@@ -1,5 +1,14 @@
 # reusable-dependabump
 
+## 2.2.4
+
+### Patch Changes
+
+- [#1828](https://github.com/smartcontractkit/.github/pull/1828)
+  [`0aa6070`](https://github.com/smartcontractkit/.github/commit/0aa6070947051905fc563cf5c1858c79187e8a8c)
+  Thanks [@jmank88](https://github.com/jmank88)! - fix multi-line slack payload
+  in Notify PR Created
+
 ## 2.2.3
 
 ### Patch Changes
