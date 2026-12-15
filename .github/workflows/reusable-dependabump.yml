@@ -95,19 +95,20 @@ jobs:
           alerts="$RUNNER_TEMP/alerts.tsv"
           gh api --paginate -H "Accept: application/vnd.github+json" --method GET \
             "/repos/${GITHUB_REPOSITORY}/dependabot/alerts?state=open&ecosystem=Go&severity=${SEVERITY}" \
-            --jq '.[] | select(.security_vulnerability.first_patched_version != null) | [.security_advisory.severity, .security_advisory.ghsa_id, (.security_advisory.cve_id // "-"), .security_vulnerability.package.name, .security_vulnerability.first_patched_version.identifier, (.dependency.manifest_path | rtrimstr("go.mod"))] | @tsv' > "$alerts"
+            --jq '.[] | select(.security_vulnerability.first_patched_version != null) | [.security_advisory.severity, .security_advisory.ghsa_id, (.security_advisory.cve_id // "-"), .security_vulnerability.package.name, .security_vulnerability.first_patched_version.identifier, (.dependency.manifest_path | rtrimstr("go.mod") | rtrimstr("/"))] | @tsv' > "$alerts"
           awk -F'\t' '{ printf "./%s %s %s\n", $6, $4, $5 }' "$alerts" | dependabot
           gomods tidy
 
           {
             echo "Upgrading vulnerable dependencies to the minimum version that fixes each advisory (\`first_patched_version\`), not the latest release."
             echo
-            echo "| Severity | Dependency | Fixed in | Advisory |"
-            echo "| --- | --- | --- | --- |"
+            echo "| Severity | Dependency | Module | Fixed in | Advisory |"
+            echo "| --- | --- | --- | --- | --- |"
             awk -F'\t' '{
               severity = toupper(substr($1, 1, 1)) substr($1, 2)
               advisory = ($3 == "-") ? $2 : $3 " / " $2
-              printf "| %s | `%s` | %s | %s |\n", severity, $4, $5, advisory
+              module = ($6 == "" ? "." : $6)
+              printf "| %s | `%s` | `%s` | %s | %s |\n", severity, $4, module, $5, advisory
             }' "$alerts"
             echo
             echo "_Indirect dependencies may also have been raised by \`go mod tidy\`._"
@@ -128,7 +129,10 @@ jobs:
               }
               print line (detail == "" ? "" : " (" detail ")")
             }' "$alerts" > "$RUNNER_TEMP/slack-summary.txt"
-          awk -F'\t' '{ printf "• `%s` → %s (%s)\n", $4, $5, $1 }' "$alerts" >> "$RUNNER_TEMP/slack-summary.txt"
+          awk -F'\t' '{
+            module = ($6 == "" ? "." : $6)
+            printf "• `%s` → %s (%s, `%s`)\n", $4, $5, $1, module
+          }' "$alerts" >> "$RUNNER_TEMP/slack-summary.txt"
 
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "changed=true" | tee -a "$GITHUB_OUTPUT"
