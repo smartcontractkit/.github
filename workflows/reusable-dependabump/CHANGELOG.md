@@ -1,5 +1,14 @@
 # reusable-dependabump
 
+## 2.3.1
+
+### Patch Changes
+
+- [#1832](https://github.com/smartcontractkit/.github/pull/1832)
+  [`20d6087`](https://github.com/smartcontractkit/.github/commit/20d60874c94291b0c4cb96f028e00f98f680d554)
+  Thanks [@jmank88](https://github.com/jmank88)! - post per-dependency details
+  as a slack thread reply to keep the channel message short
+
 ## 2.3.0
 
 ### Minor Changes
