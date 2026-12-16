@@ -49,8 +49,8 @@ runs:
         set -euo pipefail
 
         echo "Fetching most recent non-draft release from $MCMS_REPO"
-        TAG=$(gh api "repos/$MCMS_REPO/releases" --paginate \
-          --jq '[.[] | select(.draft==false)][0].tag_name')
+        TAG=$( gh api "repos/$MCMS_REPO/releases" --paginate | \
+                 jq -r 'first(.[] | select(.draft==false)).tag_name' )
 
         if [[ -z "${TAG:-}" || "${TAG}" == "null" ]]; then
           echo "No non-draft releases found in $MCMS_REPO" >&2
