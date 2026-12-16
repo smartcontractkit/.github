@@ -132,7 +132,7 @@ jobs:
           awk -F'\t' '{
             module = ($6 == "" ? "." : $6)
             printf "• `%s` → %s (%s, `%s`)\n", $4, $5, $1, module
-          }' "$alerts" >> "$RUNNER_TEMP/slack-summary.txt"
+          }' "$alerts" > "$RUNNER_TEMP/slack-details.txt"
 
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "changed=true" | tee -a "$GITHUB_OUTPUT"
@@ -212,9 +212,13 @@ jobs:
             cat "$RUNNER_TEMP/slack-summary.txt"
             echo "Upgrade PR for review: ${PR_URL}"
             echo "EOF"
+            echo "details<<EOF"
+            cat "$RUNNER_TEMP/slack-details.txt"
+            echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Notify PR Created
+        id: notify-pr
         if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
         uses: slackapi/slack-github-action@af78098f536edbc4de71162a307590698245be95 # v3.0.1
         with:
@@ -225,3 +229,16 @@ jobs:
           payload: |
             channel: ${{ secrets.SLACK_CHANNEL_ID}}
             text: ${{ toJSON(steps.pr-message.outputs.text) }}
+
+      # Slack has no collapsible sections, so the per-dependency list goes in a thread reply to keep
+      # the channel message short.
+      - name: Notify PR Created Details
+        if: steps.notify-pr.outputs.ts != ''
+        uses: slackapi/slack-github-action@af78098f536edbc4de71162a307590698245be95 # v3.0.1
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_TOKEN }}
+          payload: |
+            channel: ${{ steps.notify-pr.outputs.channel_id }}
+            thread_ts: ${{ toJSON(steps.notify-pr.outputs.ts) }}
+            text: ${{ toJSON(steps.pr-message.outputs.details) }}
