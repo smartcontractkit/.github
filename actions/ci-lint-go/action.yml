@@ -24,11 +24,19 @@ inputs:
     description: ""
     required: false
     default: "false"
+  gati-profile:
+    description: |
+      The GATI v2 profile to use. When set, the legacy GATI v1 inputs
+      (`aws-role-arn-gati` and `aws-lambda-url-gati`) are ignored.
+    required: false
+    default: ""
   aws-role-arn-gati:
-    description: ""
+    description: "ARN of role capable of getting token from GATI. Legacy GATI v1 input;
+      ignored when `gati-profile` is set."
     required: false
   aws-lambda-url-gati:
-    description: ""
+    description: "URL of GATI lambda function. Legacy GATI v1 input; ignored when
+      `gati-profile` is set."
     required: false
   # env inputs
   use-env-files:
@@ -86,7 +94,7 @@ runs:
         fetch-depth: ${{ inputs.checkout-repo-fetch-depth }}
 
     - name: Setup gh token
-      if: inputs.use-gati == 'true'
+      if: inputs.use-gati == 'true' || inputs.gati-profile != ''
       id: get-gh-token
       uses: smartcontractkit/.github/actions/setup-github-token@setup-github-token/v1
       with:
@@ -94,6 +102,7 @@ runs:
         aws-lambda-url: ${{ inputs.aws-lambda-url-gati }}
         aws-region: ${{ inputs.aws-region }}
         aws-role-duration-seconds: ${{ inputs.aws-role-duration-seconds }}
+        profile: ${{ inputs.gati-profile }}
         set-git-config: "true"
 
     - name: Set env from files
