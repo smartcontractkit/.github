@@ -1,5 +1,15 @@
 # cicd-build-publish-artifacts-go
 
+## 0.8.0
+
+### Minor Changes
+
+- [#1837](https://github.com/smartcontractkit/.github/pull/1837)
+  [`8e91408`](https://github.com/smartcontractkit/.github/commit/8e9140833a9c13b8c749e20f49e0c31089bf808a)
+  Thanks [@erikburt](https://github.com/erikburt)! - feat: add `gati-profile`
+  input to support GATI v2 profiles. Legacy GATI v1 AWS inputs remain supported
+  and are ignored when `gati-profile` is set.
+
 ## 0.7.1
 
 ### Patch Changes
