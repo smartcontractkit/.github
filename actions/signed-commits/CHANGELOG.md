@@ -1,5 +1,15 @@
 # changesets-signed-commits
 
+## 1.9.7
+
+### Patch Changes
+
+- [#1741](https://github.com/smartcontractkit/.github/pull/1741)
+  [`d97e3ec`](https://github.com/smartcontractkit/.github/commit/d97e3ec21795c3bc2774a5471278a92d2b91b964)
+  Thanks [@chainchad](https://github.com/chainchad)! - Await repository setup in
+  signed-commits version tests to remove a race that caused intermittent CI
+  failures.
+
 ## 1.9.6
 
 ### Patch Changes
