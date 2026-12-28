@@ -119,7 +119,7 @@ beforeEach(() => {
 describe("version", () => {
   it("creates simple PR", async () => {
     const cwd = f.copy("simple-project");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
@@ -158,7 +158,7 @@ describe("version", () => {
 
   it("creates simple PR in draft mode", async () => {
     const cwd = f.copy("simple-project");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
@@ -198,7 +198,7 @@ describe("version", () => {
 
   it("only includes bumped packages in the PR body", async () => {
     let cwd = f.copy("simple-project");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
@@ -233,7 +233,7 @@ describe("version", () => {
 
   it("doesn't include ignored package that got a dependency update in the PR body", async () => {
     let cwd = f.copy("ignored-package");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
@@ -268,7 +268,7 @@ describe("version", () => {
 
   it("does not include changelog entries if full message exceeds size limit", async () => {
     let cwd = f.copy("simple-project");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
@@ -327,7 +327,7 @@ fluminis divesque vulnere aquis parce lapsis rabie si visa fulmineis.
 
   it("does not include any release information if a message with simplified release info exceeds size limit", async () => {
     let cwd = f.copy("simple-project");
-    setupRepo(cwd);
+    await setupRepo(cwd);
 
     mockedGithubMethods.search.issuesAndPullRequests.mockImplementationOnce(
       () => ({ data: { items: [] } }),
