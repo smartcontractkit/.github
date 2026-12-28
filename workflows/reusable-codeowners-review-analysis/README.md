@@ -45,3 +45,11 @@ jobs:
       AWS_ROLE_GATI_ARN: ${{ secrets.GATI_CODEOWNERS_IAM_ARN }}
       AWS_LAMBDA_GATI_URL: ${{ secrets.GATI_CODEOWNERS_LAMBDA_URL }}
 ```
+
+To use a GATI v2 profile instead of the legacy AWS role and lambda URL, pass
+`gati-profile` in the `with:` block. The AWS secrets are ignored when it is set:
+
+```yaml
+with:
+  gati-profile: <profile>
+```

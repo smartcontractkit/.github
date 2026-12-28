@@ -21,16 +21,24 @@ inputs:
       GitHub token used to checkout the repo and create/publish the release PR
       and tags. Defaults to the automatic GITHUB_TOKEN.
 
-      This is only used when GATI is not configured (i.e. `aws-role-arn` is
-      empty). When `aws-role-arn` is set, a GATI-issued token is used instead
-      and this input is ignored.
+      This is only used when GATI is not configured (i.e. both `gati-profile`
+      and `aws-role-arn` are empty). When either is set, a GATI-issued token is
+      used instead and this input is ignored.
 
       When relying on the default GITHUB_TOKEN, the calling job must grant
       `contents: write` and `pull-requests: write` permissions.
     required: false
     default: ${{ github.token }}
-  # aws inputs (GATI) - optional
-  # Provide these to issue a token via GATI instead of using `github-token`.
+  # GATI inputs - optional
+  # Provide `gati-profile` (GATI v2) or the aws-* inputs (legacy GATI v1) to
+  # issue a token via GATI instead of using `github-token`.
+  gati-profile:
+    description: |
+      The GATI v2 profile to use. Leave empty to skip GATI, or pass the aws-*
+      inputs to use the legacy role (which migrates to GATI v2 seamlessly).
+      When set, the aws-* inputs are ignored.
+    required: false
+    default: ""
   aws-role-duration-seconds:
     description: ""
     required: false
@@ -177,19 +185,21 @@ runs:
             ;;
         esac
 
-    # GATI is optional. This step only runs when `aws-role-arn` is provided.
+    # GATI is optional. This step only runs when `gati-profile` or
+    # `aws-role-arn` is provided.
     # When GATI is not configured, the action falls back to `github-token`
     # (the automatic GITHUB_TOKEN by default). Using GATI requires the calling
     # job to grant `id-token: write` permission.
     - name: Setup gh token (GATI)
       id: setup-gh-token
-      if: inputs.aws-role-arn != ''
+      if: inputs.gati-profile != '' || inputs.aws-role-arn != ''
       uses: smartcontractkit/.github/actions/setup-github-token@setup-github-token/v1
       with:
         aws-role-arn: ${{ inputs.aws-role-arn }}
         aws-lambda-url: ${{ inputs.aws-lambda-url }}
         aws-region: ${{ inputs.aws-region }}
         aws-role-duration-seconds: ${{ inputs.aws-role-duration-seconds }}
+        profile: ${{ inputs.gati-profile }}
 
     # Prefer the GATI-issued token when present, otherwise use `github-token`.
     - name: Resolve gh token
@@ -205,7 +215,7 @@ runs:
           TOKEN="${GITHUB_TOKEN_INPUT}"
         fi
         if [[ -z "${TOKEN}" ]]; then
-          echo "::error::No GitHub token available. Provide GATI inputs (aws-role-arn, aws-lambda-url, aws-region) or set github-token."
+          echo "::error::No GitHub token available. Provide GATI inputs (gati-profile, or aws-role-arn, aws-lambda-url, aws-region) or set github-token."
           exit 1
         fi
         echo "::add-mask::${TOKEN}"

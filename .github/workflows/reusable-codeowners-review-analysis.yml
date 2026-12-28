@@ -39,12 +39,25 @@ on:
         type: number
         default: 2
 
+      gati-profile:
+        description: |
+          GATI v2 token profile used to get a token with read access to private
+          repositories. When set, the legacy AWS_ROLE_GATI_ARN and
+          AWS_LAMBDA_GATI_URL secrets are ignored.
+        required: false
+        type: string
+        default: ""
+
     secrets:
       AWS_ROLE_GATI_ARN:
-        description: "AWS OIDC role ARN used for getting token from GATI."
+        description: |
+          AWS OIDC role ARN used for getting token from GATI. Legacy GATI v1
+          input; ignored when gati-profile is set.
         required: false
       AWS_LAMBDA_GATI_URL:
-        description: "AWS Lambda URL for GATI."
+        description: |
+          AWS Lambda URL for GATI. Legacy GATI v1 input; ignored when
+          gati-profile is set.
         required: false
 
 permissions: {}
@@ -66,6 +79,7 @@ jobs:
           aws-role-arn: ${{ secrets.AWS_ROLE_GATI_ARN }}
           aws-lambda-url: ${{ secrets.AWS_LAMBDA_GATI_URL }}
           aws-region: us-west-2
+          profile: ${{ inputs.gati-profile }}
 
       - name: Analyze (cora)
         uses: smartcontractkit/.github/actions/codeowners-review-analysis@codeowners-review-analysis/v2

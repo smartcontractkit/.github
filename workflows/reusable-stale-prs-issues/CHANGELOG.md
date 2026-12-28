@@ -1,5 +1,21 @@
 # reusable-stale-prs-issues
 
+## 2.1.0
+
+### Minor Changes
+
+- [#1817](https://github.com/smartcontractkit/.github/pull/1817)
+  [`d023f99`](https://github.com/smartcontractkit/.github/commit/d023f99875972f72819c2e1e8c5fd33420d7bcdc)
+  Thanks [@erikburt](https://github.com/erikburt)! - feat: add exempt-pr-labels
+  input (defaults to "stale-exempt")
+
+### Patch Changes
+
+- [#1817](https://github.com/smartcontractkit/.github/pull/1817)
+  [`d023f99`](https://github.com/smartcontractkit/.github/commit/d023f99875972f72819c2e1e8c5fd33420d7bcdc)
+  Thanks [@erikburt](https://github.com/erikburt)! - bump actions/stale from v10
+  -> v11
+
 ## 2.0.0
 
 ### Major Changes

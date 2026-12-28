@@ -1,5 +1,14 @@
 # apidiff-go
 
+## 2.3.3
+
+### Patch Changes
+
+- [#1820](https://github.com/smartcontractkit/.github/pull/1820)
+  [`2512f35`](https://github.com/smartcontractkit/.github/commit/2512f35f809d241709d9c411b8c9dc3ff7c79978)
+  Thanks [@Tofel](https://github.com/Tofel)! - fix(deps): bump cross-spawn to
+  7.1.2 for CVE-2026-137199 (GHSA-ghv9-86vm-4v8m)
+
 ## 2.3.2
 
 ### Patch Changes

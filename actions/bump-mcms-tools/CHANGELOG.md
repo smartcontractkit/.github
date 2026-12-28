@@ -1,5 +1,14 @@
 # bump-mcms-tools
 
+## 0.1.2
+
+### Patch Changes
+
+- [#1835](https://github.com/smartcontractkit/.github/pull/1835)
+  [`2ec1330`](https://github.com/smartcontractkit/.github/commit/2ec13304afce5e011b4fae2203f2cfe95d91b29c)
+  Thanks [@gustavogama-cll](https://github.com/gustavogama-cll)! - fix: call jq
+  separately when using `gh ... --paginate`
+
 ## 0.1.1
 
 ### Patch Changes

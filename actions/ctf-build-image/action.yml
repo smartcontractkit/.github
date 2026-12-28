@@ -57,16 +57,26 @@ inputs:
     required: true
 
   # GATI inputs
+  gati-profile:
+    description: |
+      The GATI v2 profile to use for granting read access to private
+      repositories. When set, the legacy `gati-role-arn` and
+      `gati-lambda-url` inputs are ignored.
+    required: false
+    default: ""
+
   gati-role-arn:
     description: |
       The GATI role ARN to assume for granting read access to private repositories.
       If not specified, the action will not attempt to grant access.
+      Legacy GATI v1 input; ignored when `gati-profile` is set.
     required: false
 
   gati-lambda-url:
     description: |
       The GATI Lambda URL to use for granting read access to private repositories.
       If not specified, the action will not attempt to grant access.
+      Legacy GATI v1 input; ignored when `gati-profile` is set.
     required: false
 
   gati-aws-region:
@@ -152,7 +162,9 @@ runs:
   using: composite
   steps:
     - name: Setup GitHub token using GATI
-      if: inputs.gati-role-arn != '' && inputs.gati-lambda-url != ''
+      if:
+        inputs.gati-profile != '' || (inputs.gati-role-arn != '' &&
+        inputs.gati-lambda-url != '')
       id: github-token
       uses: smartcontractkit/.github/actions/setup-github-token@setup-github-token/v1
       with:
@@ -160,6 +172,7 @@ runs:
         aws-lambda-url: ${{ inputs.gati-lambda-url }}
         aws-region: ${{ inputs.gati-aws-region }}
         aws-role-duration-seconds: "1800"
+        profile: ${{ inputs.gati-profile }}
         set-git-config: "true"
 
     - name: Process plugin manifest overrides (public)

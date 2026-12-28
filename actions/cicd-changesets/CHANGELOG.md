@@ -1,5 +1,14 @@
 # cicd-changesets
 
+## 1.6.0
+
+### Minor Changes
+
+- [#1814](https://github.com/smartcontractkit/.github/pull/1814)
+  [`726153d`](https://github.com/smartcontractkit/.github/commit/726153ddcbe0e23fe3395afc43d7b99126ba3006)
+  Thanks [@erikburt](https://github.com/erikburt)! - feat: add gati-profile
+  input to support GATI v2 profiles
+
 ## 1.5.0
 
 ### Minor Changes

@@ -5,8 +5,9 @@ update dependencies.
 
 Each dependency is bumped to the advisory's first patched version — the minimum
 version that fixes it, not the latest release. The pull request body lists each
-bump with the severity that triggered it, the fixed version, and the advisory,
-and the same summary is posted in the Slack notification.
+bump with the severity that triggered it, the module path, the fixed version,
+and the advisory. The Slack notification gives the bump counts by severity, and
+the per-dependency list is posted as a thread reply to keep the channel quiet.
 
 ## Severity
 

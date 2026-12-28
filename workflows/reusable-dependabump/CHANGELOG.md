@@ -1,5 +1,58 @@
 # reusable-dependabump
 
+## 2.3.1
+
+### Patch Changes
+
+- [#1832](https://github.com/smartcontractkit/.github/pull/1832)
+  [`20d6087`](https://github.com/smartcontractkit/.github/commit/20d60874c94291b0c4cb96f028e00f98f680d554)
+  Thanks [@jmank88](https://github.com/jmank88)! - post per-dependency details
+  as a slack thread reply to keep the channel message short
+
+## 2.3.0
+
+### Minor Changes
+
+- [#1830](https://github.com/smartcontractkit/.github/pull/1830)
+  [`8efa98a`](https://github.com/smartcontractkit/.github/commit/8efa98a8db68c096e3db76661f139d2676799eeb)
+  Thanks [@vreff](https://github.com/vreff)! - Include the module path for each
+  bump in the pull request body and Slack notification, so the same dependency
+  bumped in multiple Go modules is distinguishable.
+
+## 2.2.4
+
+### Patch Changes
+
+- [#1828](https://github.com/smartcontractkit/.github/pull/1828)
+  [`0aa6070`](https://github.com/smartcontractkit/.github/commit/0aa6070947051905fc563cf5c1858c79187e8a8c)
+  Thanks [@jmank88](https://github.com/jmank88)! - fix multi-line slack payload
+  in Notify PR Created
+
+## 2.2.3
+
+### Patch Changes
+
+- [#1826](https://github.com/smartcontractkit/.github/pull/1826)
+  [`7a9f3e4`](https://github.com/smartcontractkit/.github/commit/7a9f3e4866f179eb0db081ba2b603c1aa14f83eb)
+  Thanks [@jmank88](https://github.com/jmank88)! - s/version/go-version
+
+## 2.2.2
+
+### Patch Changes
+
+- [#1824](https://github.com/smartcontractkit/.github/pull/1824)
+  [`da91502`](https://github.com/smartcontractkit/.github/commit/da91502298d96d10b36721251a9ff5e802c3bed0)
+  Thanks [@jmank88](https://github.com/jmank88)! - set major vesrion to ensure
+  we use latest minor & patch
+
+## 2.2.1
+
+### Patch Changes
+
+- [#1823](https://github.com/smartcontractkit/.github/pull/1823)
+  [`a78a181`](https://github.com/smartcontractkit/.github/commit/a78a18168d690013d5069d03256641b16120a590)
+  Thanks [@jmank88](https://github.com/jmank88)! - use latest version of go
+
 ## 2.2.0
 
 ### Minor Changes

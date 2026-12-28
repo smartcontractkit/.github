@@ -57,11 +57,14 @@ environments. If you find something broken, and need support reach out on
   [`docker/build-push-action`](https://github.com/docker/build-push-action#customizing).
   - `COMMIT_SHA=${{ github.sha }}`, and `CHAINLINK_USER=chainlink` are passed in
     as build args by default.
-- `gati-role-arn` - Optional - The ARN of the IAM role capable of calling the
-  corresponding GATI lambda.
-  - Must be present along with `gati-lambda-url`
+- `gati-profile` - Optional - GATI v2 profile used to mint the token that grants
+  read access to private repositories. When set, the legacy `gati-role-arn` and
+  `gati-lambda-url` inputs are ignored.
+- `gati-role-arn` - Optional - Legacy GATI v1: the ARN of the IAM role capable
+  of calling the corresponding GATI lambda.
+  - Must be present along with `gati-lambda-url` unless `gati-profile` is set
 - `gati-lambda-url` - The lambda url of the GATI
-  - Must be present along with `gati-role-arn`
+  - Must be present along with `gati-role-arn` unless `gati-profile` is set
 - `gati-aws-region` - Optional - defaults to `us-west-2`. You should probably
   leave this alone.
 - `platform` - Defaults to `linux/amd64`, use `linux/arm64` for arm-based

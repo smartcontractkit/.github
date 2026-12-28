@@ -78,6 +78,7 @@ For test secrets, use:
 | `quarantine`                                               | `string`  |                                                                                           `"false"` | Enables quarantine / flaky-test handling.                                                                         |
 | `trunk-test-collection-id`                                 | `string`  |                                                                                                     | The test collection ID for Trunk.io. See https://docs.trunk.io/flaky-tests/test-collections                       |
 | `test-timeout-minutes`                                     | `number`  |                                                                                                `60` | Overall timeout for each test in minutes.                                                                         |
+| `gati-profile`                                             | `string`  |                                                                                                     | GATI v2 token profile for the optional image build/test token; ignores the legacy `OPTIONAL_GATI_*` secrets.      |
 
 ## Outputs
 

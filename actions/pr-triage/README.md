@@ -69,6 +69,24 @@ runs `git fetch` for the base and head refs itself, so
 | `dependency-bump`  | `true` when the pull request is a dependency bump.   |
 | `report-path`      | Path to the Markdown report the CLI wrote.           |
 
+## Failures
+
+When `pr-triage analyze` exits non-zero, or the process dies before it can
+report, the action runs `pr-triage mark-failed` and then fails the step with the
+analyze error. The command clears the level labels, adds
+`pr-triage:analysis-failed`, and marks the report comment as not analyzed for
+the pull request's current head. A crashed run can no longer leave the previous
+head's `risk:*` labels on the pull request.
+
+The mark is best effort. If it cannot run, the action logs a warning and still
+fails with the analyze error. `mark-failed` first shipped in `pr-triage` v0.0.3,
+so a `version` input pinned below that release logs the warning on every failure
+and changes nothing else. Under the reusable workflow, leave `version` unset or
+pin v0.0.3 or newer.
+
+`dry-run: true` skips the mark, because that mode writes nothing and its token
+may not have write access.
+
 ## Tokens
 
 - `github-token` carries every pull request read and write. The calling job
