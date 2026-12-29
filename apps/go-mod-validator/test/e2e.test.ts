@@ -40,7 +40,7 @@ vi.doMock("@actions/github", () => ({
 
 function setup(repoName: string, commitSha: string) {
   process.env["INPUT_GO-MOD-DIR"] = join(
-    "./test/__fixtures__",
+    "./test/__fixtures__/third_party",
     repoName,
     commitSha,
   );

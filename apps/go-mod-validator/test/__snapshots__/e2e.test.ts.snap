@@ -3,22 +3,22 @@
 exports[`e2e tests > chainlink > non pull request mode > should fail on wsrpc 1`] = `
 [
   [
-    "[./test/__fixtures__/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/go.mod] dependency github.com/smartcontractkit/ccip-owner-contracts@v0.0.0-20240910151738-3f318badcfb5 not on default branch (main).
+    "[./test/__fixtures__/third_party/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/go.mod] dependency github.com/smartcontractkit/ccip-owner-contracts@v0.0.0-20240910151738-3f318badcfb5 not on default branch (main).
 Version(commit): 3f318badcfb5
 Tree: https://github.com/smartcontractkit/ccip-owner-contracts/tree/3f318badcfb5
 Commit: https://github.com/smartcontractkit/ccip-owner-contracts/commit/3f318badcfb5 ",
     {
-      "file": "./test/__fixtures__/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/go.mod",
+      "file": "./test/__fixtures__/third_party/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/go.mod",
       "startLine": 38,
     },
   ],
   [
-    "[./test/__fixtures__/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/load/go.mod] dependency github.com/smartcontractkit/ccip-owner-contracts@v0.0.0-20240910151738-3f318badcfb5 // indirect not on default branch (main).
+    "[./test/__fixtures__/third_party/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/load/go.mod] dependency github.com/smartcontractkit/ccip-owner-contracts@v0.0.0-20240910151738-3f318badcfb5 // indirect not on default branch (main).
 Version(commit): 3f318badcfb5
 Tree: https://github.com/smartcontractkit/ccip-owner-contracts/tree/3f318badcfb5
 Commit: https://github.com/smartcontractkit/ccip-owner-contracts/commit/3f318badcfb5 ",
     {
-      "file": "./test/__fixtures__/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/load/go.mod",
+      "file": "./test/__fixtures__/third_party/chainlink/1a9f26932d8132c0326016d954a852faca626a05/integration-tests/load/go.mod",
       "startLine": undefined,
     },
   ],
@@ -68,12 +68,12 @@ exports[`e2e tests > chainlink > pull request mode > shoulid pass on this diff 2
 exports[`e2e tests > chainlink-data-streams > non pull request mode > should produce a diff on go-plugin 1`] = `
 [
   [
-    "[./test/__fixtures__/chainlink-data-streams/2dc0c8136bfa7472abbae24429078ee520c8b85b/go.mod] dependency github.com/smartcontractkit/go-plugin@v0.0.0-20240208201424-b3b91517de16 not on default branch (main).
+    "[./test/__fixtures__/third_party/chainlink-data-streams/2dc0c8136bfa7472abbae24429078ee520c8b85b/go.mod] dependency github.com/smartcontractkit/go-plugin@v0.0.0-20240208201424-b3b91517de16 not on default branch (main).
 Version(commit): b3b91517de16
 Tree: https://github.com/smartcontractkit/go-plugin/tree/b3b91517de16
 Commit: https://github.com/smartcontractkit/go-plugin/commit/b3b91517de16 ",
     {
-      "file": "./test/__fixtures__/chainlink-data-streams/2dc0c8136bfa7472abbae24429078ee520c8b85b/go.mod",
+      "file": "./test/__fixtures__/third_party/chainlink-data-streams/2dc0c8136bfa7472abbae24429078ee520c8b85b/go.mod",
       "startLine": 78,
     },
   ],
