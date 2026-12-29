@@ -147,12 +147,6 @@ on:
         required: false
         type: boolean
         default: false
-      collect_test_telemetry:
-        description: 'Set to "true" to collect telemetry data for E2E tests, helpful for
-          debugging resource issues.'
-        required: false
-        type: boolean
-        default: false
       team:
         description: "Team to run the tests for (e.g. BIX, CCIP)"
         required: false
@@ -751,10 +745,6 @@ jobs:
         with:
           metrics: cpu,network,memory,disk
 
-      - name: Collect Test Telemetry
-        if: inputs.collect_test_telemetry
-        uses: catchpoint/workflow-telemetry-action@94c3c3d9567a0205de6da68a76c428ce4e769af1 # v2.0.0
-
       - name: Free Disk Space
         if: ${{ matrix.tests.free_disk_space }}
         uses: smartcontractkit/.github/actions/free-disk-space@free-disk-space/v1
@@ -1124,10 +1114,6 @@ jobs:
         with:
           metrics: cpu,network,memory,disk
 
-      - name: Collect Test Telemetry
-        if: inputs.collect_test_telemetry
-        uses: catchpoint/workflow-telemetry-action@94c3c3d9567a0205de6da68a76c428ce4e769af1 # v2.0.0
-
       - name: Free Disk Space
         if: ${{ matrix.tests.free_disk_space }}
         uses: smartcontractkit/.github/actions/free-disk-space@free-disk-space/v1
@@ -1328,10 +1314,6 @@ jobs:
         uses: runs-on/action@284bff869d4a825f778ac7c38e50f1e31ef198fd # v2.6.0
         with:
           metrics: cpu,network,memory,disk
-
-      - name: Collect Test Telemetry
-        if: inputs.collect_test_telemetry
-        uses: catchpoint/workflow-telemetry-action@94c3c3d9567a0205de6da68a76c428ce4e769af1 # v2.0.0
 
       - name: Free Disk Space
         if: ${{ matrix.tests.free_disk_space }}
