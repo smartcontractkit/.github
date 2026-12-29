@@ -30,7 +30,10 @@ import { simpleGit } from "simple-git";
 
 async function main() {
   const commitSha = process.argv[3];
-  const fixtures = path.join(__dirname, "../__fixtures__");
+  // Third-party snapshots live under a vendor-like directory name so the
+  // GitHub dependency graph skips them. Otherwise every fixture go.mod shows up
+  // as a Dependabot alert for code that never ships.
+  const fixtures = path.join(__dirname, "../__fixtures__/third_party");
   const dirToGlob = process.argv[2];
   if (!dirToGlob) {
     throw new Error("Please provide a directory to glob");
@@ -103,14 +106,14 @@ async function copyGoModAndGoSumFiles(
     const goSumRelPath = goSumFile.replace(dirToGlob, "");
 
     // Assuming that commitSha is 29117850e9be1be1993dbf8f21cf13cbb6af9d24
-    // /foo/bar/.github/apps/go-mod-validator/test/__fixtures__/chainlink/29117850e9be1be1993dbf8f21cf13cbb6af9d24/charts/chainlink-cluster/go.mod
+    // /foo/bar/.github/apps/go-mod-validator/test/__fixtures__/third_party/chainlink/29117850e9be1be1993dbf8f21cf13cbb6af9d24/charts/chainlink-cluster/go.mod
     const goModFixturePath = path.join(
       fixtures,
       repoName,
       commitSha,
       goModRelPath,
     );
-    // /foo/bar/.github/apps/go-mod-validator/test/__fixtures__/chainlink/29117850e9be1be1993dbf8f21cf13cbb6af9d24/charts/chainlink-cluster/go.sum
+    // /foo/bar/.github/apps/go-mod-validator/test/__fixtures__/third_party/chainlink/29117850e9be1be1993dbf8f21cf13cbb6af9d24/charts/chainlink-cluster/go.sum
     const goSumFixturePath = path.join(
       fixtures,
       repoName,
