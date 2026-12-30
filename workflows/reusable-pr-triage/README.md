@@ -65,6 +65,7 @@ reusable workflow cannot request more than its caller grants.
 | `no-ai`                  | boolean | `false`             | Skip the optional AI semantic request.                                                            |
 | `ai-base-url`            | string  | `""`                | Provider endpoint for AI semantic signals. Empty uses the CLI default.                            |
 | `log-level`              | string  | `""`                | Diagnostic log level (`debug`, `info`, `warn`, `error`, `disabled`).                              |
+| `telemetry`              | boolean | `true`              | Emit the pr-triage usage record after analyze. Set `false` if the caller emits its own.           |
 
 ## Secrets
 
@@ -83,6 +84,10 @@ variables and forwards the optional `DX_API_TOKEN` and `TELEMETRY_MIRROR_TOKEN`
 secrets to the sink-only emit step. Without the GetDX pair, emit logs a warning
 that the sink is disabled and the job stays green. Requires a `pr-triage`
 release with `telemetry emit` (v0.0.5 or newer).
+
+Set the `telemetry` input to `false` when the caller already emits its own usage
+record for the same run, such as the panoptikon review workflow. The emit step
+is then skipped completely: no local record, warning, or sink delivery.
 
 ## Outputs
 
