@@ -28971,13 +28971,19 @@ async function installBinary(options) {
 }
 
 // actions/pr-triage/src/run.ts
+var ANALYZE_COMMAND = "analyze";
+var TELEMETRY_EMIT_COMMAND = "telemetry-emit";
 function boolInput(name) {
   return getInput(name) === "true";
+}
+function commandInput() {
+  return getInput("command").trim() || ANALYZE_COMMAND;
 }
 function readInputs() {
   return {
     // Empty means the latest release; installBinary resolves the tag.
     version: getInput("version").trim(),
+    command: commandInput(),
     githubToken: getInput("github-token"),
     releaseToken: getInput("release-token"),
     orgToken: getInput("org-token"),
@@ -28988,7 +28994,12 @@ function readInputs() {
     noAi: boolInput("no-ai"),
     aiApiKey: getInput("ai-api-key"),
     aiBaseUrl: getInput("ai-base-url"),
-    logLevel: getInput("log-level").trim()
+    logLevel: getInput("log-level").trim(),
+    analyzeOutcome: getInput("analyze-outcome").trim(),
+    dxApiBaseUrl: getInput("dx-api-base-url").trim(),
+    dxApiToken: getInput("dx-api-token"),
+    telemetryMirrorUrl: getInput("telemetry-mirror-url").trim(),
+    telemetryMirrorToken: getInput("telemetry-mirror-token")
   };
 }
 function maskSecrets(inputs) {
@@ -28996,34 +29007,53 @@ function maskSecrets(inputs) {
     inputs.githubToken,
     inputs.releaseToken,
     inputs.orgToken,
-    inputs.aiApiKey
+    inputs.aiApiKey,
+    inputs.dxApiToken,
+    inputs.telemetryMirrorToken
   ]) {
     if (secret !== "") {
       setSecret(secret);
     }
   }
 }
-function buildArgs(inputs) {
-  const args = ["analyze"];
-  if (inputs.dryRun) {
-    args.push("--dry-run");
-  }
-  if (inputs.skipReviewerRequests) {
-    args.push("--skip-reviewer-requests");
-  }
-  if (inputs.allowNonOrgReviewers) {
-    args.push("--allow-non-org-reviewers");
-  }
-  if (inputs.verbose) {
-    args.push("--verbose");
-  }
-  if (inputs.noAi) {
-    args.push("--no-ai");
-  }
-  if (inputs.logLevel !== "") {
-    args.push("--log-level", inputs.logLevel);
+function telemetryEmitArgs(inputs) {
+  const args = ["telemetry", "emit"];
+  if (inputs.analyzeOutcome !== "") {
+    args.push("--analyze-outcome", inputs.analyzeOutcome);
   }
   return args;
+}
+function buildArgs(inputs) {
+  switch (inputs.command) {
+    case ANALYZE_COMMAND: {
+      const args = ["analyze"];
+      if (inputs.dryRun) {
+        args.push("--dry-run");
+      }
+      if (inputs.skipReviewerRequests) {
+        args.push("--skip-reviewer-requests");
+      }
+      if (inputs.allowNonOrgReviewers) {
+        args.push("--allow-non-org-reviewers");
+      }
+      if (inputs.verbose) {
+        args.push("--verbose");
+      }
+      if (inputs.noAi) {
+        args.push("--no-ai");
+      }
+      if (inputs.logLevel !== "") {
+        args.push("--log-level", inputs.logLevel);
+      }
+      return args;
+    }
+    case TELEMETRY_EMIT_COMMAND:
+      return telemetryEmitArgs(inputs);
+    default:
+      throw new Error(
+        `pr-triage: unsupported command '${inputs.command}' (expected ${ANALYZE_COMMAND} or ${TELEMETRY_EMIT_COMMAND})`
+      );
+  }
 }
 function setOrDelete(env, name, value) {
   if (value === "") {
@@ -29044,6 +29074,29 @@ function buildChildEnv(inputs, base = process.env) {
   setOrDelete(env, "PR_TRIAGE_ORG_TOKEN", inputs.orgToken);
   setOrDelete(env, "PR_TRIAGE_AI_API_KEY", inputs.aiApiKey);
   setOrDelete(env, "PR_TRIAGE_AI_BASE_URL", inputs.aiBaseUrl);
+  return env;
+}
+function buildSinkEnv(inputs, base = process.env) {
+  const env = {};
+  for (const [name, value] of Object.entries(base)) {
+    if (value === void 0 || name.startsWith("INPUT_")) {
+      continue;
+    }
+    env[name] = value;
+  }
+  for (const name of [
+    "GITHUB_TOKEN",
+    "GH_TOKEN",
+    "PR_TRIAGE_ORG_TOKEN",
+    "PR_TRIAGE_AI_API_KEY",
+    "PR_TRIAGE_AI_BASE_URL"
+  ]) {
+    delete env[name];
+  }
+  setOrDelete(env, "DX_API_BASE_URL", inputs.dxApiBaseUrl);
+  setOrDelete(env, "DX_API_TOKEN", inputs.dxApiToken);
+  setOrDelete(env, "TELEMETRY_MIRROR_URL", inputs.telemetryMirrorUrl);
+  setOrDelete(env, "TELEMETRY_MIRROR_TOKEN", inputs.telemetryMirrorToken);
   return env;
 }
 var MARK_FAILED_MIN_RELEASE = "v0.0.3";
@@ -29072,14 +29125,33 @@ async function run() {
   try {
     const inputs = readInputs();
     maskSecrets(inputs);
+    const args = buildArgs(inputs);
     const binPath = await installBinary({
       version: inputs.version,
       githubToken: inputs.githubToken,
       releaseToken: inputs.releaseToken
     });
+    if (inputs.command === TELEMETRY_EMIT_COMMAND) {
+      let emitError;
+      try {
+        const exitCode = await exec(binPath, args, {
+          env: buildSinkEnv(inputs),
+          ignoreReturnCode: true
+        });
+        if (exitCode !== 0) {
+          emitError = `pr-triage telemetry emit exited with code ${exitCode}`;
+        }
+      } catch (error2) {
+        emitError = error2 instanceof Error ? error2.message : String(error2);
+      }
+      if (emitError !== void 0) {
+        setFailed(emitError);
+      }
+      return;
+    }
     let analyzeError;
     try {
-      const exitCode = await exec(binPath, buildArgs(inputs), {
+      const exitCode = await exec(binPath, args, {
         env: buildChildEnv(inputs),
         ignoreReturnCode: true
       });

@@ -3,7 +3,8 @@
 Runs [`pr-triage`](https://github.com/smartcontractkit/pr-triage) on the pull
 request that triggered the workflow. The action downloads the latest Linux
 release archive, verifies its SHA-256 against the release's `checksums.txt`, and
-executes `pr-triage analyze`. The CLI writes the step outputs and the job
+executes `pr-triage analyze`. With `command: telemetry-emit`, it executes
+`pr-triage telemetry emit` instead. The CLI writes the step outputs and the job
 summary itself. Pass `version` to pin a specific release instead of tracking the
 latest one.
 
@@ -43,20 +44,26 @@ runs `git fetch` for the base and head refs itself, so
 
 ## Inputs
 
-| Input                     | Default               | Description                                                                                 |
-| ------------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
-| `version`                 | latest release        | `pr-triage` release tag (`vX.Y.Z`) to install. Pin this to avoid upgrades.                  |
-| `github-token`            | `${{ github.token }}` | Token for every pull request read and write.                                                |
-| `release-token`           | `""`                  | Token with `contents: read` on `smartcontractkit/pr-triage`, for private release downloads. |
-| `org-token`               | `""`                  | Token with organization `members: read`, forwarded as `PR_TRIAGE_ORG_TOKEN`.                |
-| `dry-run`                 | `"false"`             | Read GitHub, write nothing.                                                                 |
-| `skip-reviewer-requests`  | `"false"`             | Write labels and the comment, but do not request reviewers.                                 |
-| `allow-non-org-reviewers` | `"false"`             | Suggest reviewers outside the repository owner's organization.                              |
-| `verbose`                 | `"false"`             | Print the full Markdown report.                                                             |
-| `no-ai`                   | `"false"`             | Skip the optional AI semantic request.                                                      |
-| `ai-api-key`              | `""`                  | Provider key for AI semantic signals, forwarded as `PR_TRIAGE_AI_API_KEY`.                  |
-| `ai-base-url`             | `""`                  | Provider endpoint for AI semantic signals, forwarded as `PR_TRIAGE_AI_BASE_URL`.            |
-| `log-level`               | `""`                  | Diagnostic log level (`debug`, `info`, `warn`, `error`, `disabled`).                        |
+| Input                     | Default               | Description                                                                                   |
+| ------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| `version`                 | latest release        | `pr-triage` release tag (`vX.Y.Z`) to install. Pin this to avoid upgrades.                    |
+| `command`                 | `analyze`             | CLI command to run: `analyze` or `telemetry-emit`.                                            |
+| `github-token`            | `${{ github.token }}` | Token for every pull request read and write.                                                  |
+| `release-token`           | `""`                  | Token with `contents: read` on `smartcontractkit/pr-triage`, for private release downloads.   |
+| `org-token`               | `""`                  | Token with organization `members: read`, forwarded as `PR_TRIAGE_ORG_TOKEN`.                  |
+| `dry-run`                 | `"false"`             | Read GitHub, write nothing.                                                                   |
+| `skip-reviewer-requests`  | `"false"`             | Write labels and the comment, but do not request reviewers.                                   |
+| `allow-non-org-reviewers` | `"false"`             | Suggest reviewers outside the repository owner's organization.                                |
+| `verbose`                 | `"false"`             | Print the full Markdown report.                                                               |
+| `no-ai`                   | `"false"`             | Skip the optional AI semantic request.                                                        |
+| `ai-api-key`              | `""`                  | Provider key for AI semantic signals, forwarded as `PR_TRIAGE_AI_API_KEY`.                    |
+| `ai-base-url`             | `""`                  | Provider endpoint for AI semantic signals, forwarded as `PR_TRIAGE_AI_BASE_URL`.              |
+| `log-level`               | `""`                  | Diagnostic log level (`debug`, `info`, `warn`, `error`, `disabled`).                          |
+| `analyze-outcome`         | `""`                  | Analyze step outcome (`success`, `failure`, `cancelled`, `skipped`) for `telemetry-emit`.     |
+| `dx-api-base-url`         | `""`                  | GetDX API base URL for usage telemetry, forwarded as `DX_API_BASE_URL`.                       |
+| `dx-api-token`            | `""`                  | GetDX bearer token, forwarded as `DX_API_TOKEN` only to `telemetry-emit`.                     |
+| `telemetry-mirror-url`    | `""`                  | Optional telemetry mirror URL, forwarded as `TELEMETRY_MIRROR_URL`.                           |
+| `telemetry-mirror-token`  | `""`                  | Optional mirror bearer token, forwarded as `TELEMETRY_MIRROR_TOKEN` only to `telemetry-emit`. |
 
 ## Outputs
 
@@ -86,6 +93,34 @@ pin v0.0.3 or newer.
 
 `dry-run: true` skips the mark, because that mode writes nothing and its token
 may not have write access.
+
+## Usage telemetry
+
+Run the action again with `command: telemetry-emit` after `analyze` in the same
+job. It reuses the run and report files the analyze step wrote and forwards
+`analyze-outcome`:
+
+```yaml
+- id: triage
+  uses: smartcontractkit/.github/actions/pr-triage@pr-triage/v0
+- uses: smartcontractkit/.github/actions/pr-triage@pr-triage/v0
+  if: always()
+  continue-on-error: true
+  with:
+    command: telemetry-emit
+    analyze-outcome: ${{ steps.triage.outcome }}
+    dx-api-base-url: ${{ vars.DX_API_BASE_URL }}
+    dx-api-token: ${{ secrets.DX_API_TOKEN }}
+    telemetry-mirror-url: ${{ vars.TELEMETRY_MIRROR_URL }}
+    telemetry-mirror-token: ${{ secrets.TELEMETRY_MIRROR_TOKEN }}
+```
+
+The emit child gets only the sink environment and the metadata `telemetry emit`
+reads. It drops `GITHUB_TOKEN`, `GH_TOKEN`, `PR_TRIAGE_ORG_TOKEN`,
+`PR_TRIAGE_AI_API_KEY`, `PR_TRIAGE_AI_BASE_URL`, and every `INPUT_*` copy. The
+command is fail-open: missing credentials or sink errors warn and exit 0.
+`telemetry emit` first shipped in `pr-triage` v0.0.5, so a `version` pinned
+below that logs an unknown-command failure and changes nothing else.
 
 ## Tokens
 
