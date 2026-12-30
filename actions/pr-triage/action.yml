@@ -2,8 +2,8 @@ name: pr-triage
 description:
   "Scores a pull request for risk and complexity, recommends approvals, and
   requests reviewers, by downloading the latest pr-triage Linux release binary
-  and running `pr-triage analyze`. Writes the CLI's step outputs and job
-  summary."
+  and running `pr-triage analyze`. With `command: telemetry-emit`, sends the
+  run's usage record instead. Writes the CLI's step outputs and job summary."
 
 inputs:
   version:
@@ -11,6 +11,12 @@ inputs:
       "pr-triage release tag to install (vX.Y.Z). Defaults to the latest
       published release."
     required: false
+  command:
+    description:
+      "CLI command to run: `analyze` (default) or `telemetry-emit` to send the
+      usage record from the analyze step in the same job."
+    required: false
+    default: analyze
   github-token:
     description:
       "Token pr-triage uses for every pull request read and write. Defaults to
@@ -72,6 +78,37 @@ inputs:
     description:
       "Diagnostic log level for the CLI (debug, info, warn, error, disabled).
       Leave empty to use the CLI default."
+    required: false
+    default: ""
+  analyze-outcome:
+    description:
+      "The analyze step's outcome (`success`, `failure`, `cancelled`, or
+      `skipped`), forwarded to `telemetry-emit` as `--analyze-outcome`. Leave
+      empty to derive it from the run record."
+    required: false
+    default: ""
+  dx-api-base-url:
+    description:
+      "GetDX API base URL for usage telemetry, forwarded as DX_API_BASE_URL.
+      With `dx-api-token`, enables the primary GetDX sink."
+    required: false
+    default: ""
+  dx-api-token:
+    description:
+      "Bearer token for GetDX usage telemetry, forwarded as DX_API_TOKEN. Only
+      the telemetry-emit child sees it."
+    required: false
+    default: ""
+  telemetry-mirror-url:
+    description:
+      "Webhook URL for the optional telemetry mirror, forwarded as
+      TELEMETRY_MIRROR_URL."
+    required: false
+    default: ""
+  telemetry-mirror-token:
+    description:
+      "Optional bearer token for the telemetry mirror, forwarded as
+      TELEMETRY_MIRROR_TOKEN. Only the telemetry-emit child sees it."
     required: false
     default: ""
 

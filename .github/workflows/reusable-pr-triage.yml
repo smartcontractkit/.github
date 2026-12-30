@@ -70,11 +70,31 @@ on:
         type: string
         default: ""
 
+      telemetry:
+        description: |
+          Set to false to skip the pr-triage usage telemetry step. Callers that
+          emit their own usage record for the same run (for example panoptikon)
+          must set this to false so one run does not send two records.
+        required: false
+        type: boolean
+        default: true
+
     secrets:
       PR_TRIAGE_AI_API_KEY:
         description: |
           Provider API key for the optional AI semantic signals. Omit to run
           without AI.
+        required: false
+      DX_API_TOKEN:
+        description: |
+          Bearer token for GetDX usage telemetry. Pair with the repository
+          variable DX_API_BASE_URL to enable the primary sink. Omit to emit a
+          warning and skip GetDX.
+        required: false
+      TELEMETRY_MIRROR_TOKEN:
+        description: |
+          Optional bearer token for the telemetry mirror webhook. Pair with the
+          repository variable TELEMETRY_MIRROR_URL to enable the mirror sink.
         required: false
 
     outputs:
@@ -176,3 +196,19 @@ jobs:
           ai-api-key: ${{ secrets.PR_TRIAGE_AI_API_KEY }}
           ai-base-url: ${{ inputs.ai-base-url }}
           log-level: ${{ inputs.log-level }}
+
+      # Callers that emit their own usage record for the same run (panoptikon)
+      # set telemetry: false so this step is skipped instead of sending a
+      # second record or warning on every run.
+      - name: Emit usage telemetry
+        if: ${{ always() && inputs.telemetry }}
+        continue-on-error: true
+        uses: smartcontractkit/.github/actions/pr-triage@pr-triage/v0
+        with:
+          command: telemetry-emit
+          analyze-outcome: ${{ steps.triage.outcome }}
+          release-token: ${{ steps.release-token.outputs.access-token }}
+          dx-api-base-url: ${{ vars.DX_API_BASE_URL }}
+          dx-api-token: ${{ secrets.DX_API_TOKEN }}
+          telemetry-mirror-url: ${{ vars.TELEMETRY_MIRROR_URL }}
+          telemetry-mirror-token: ${{ secrets.TELEMETRY_MIRROR_TOKEN }}

@@ -37,9 +37,12 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 import {
+  ANALYZE_COMMAND,
   MARK_FAILED_MIN_RELEASE,
+  TELEMETRY_EMIT_COMMAND,
   buildArgs,
   buildChildEnv,
+  buildSinkEnv,
   maskSecrets,
   readInputs,
   run,
@@ -107,6 +110,7 @@ function execCommands(): string[] {
 function inputs(overrides: Partial<ActionInputs> = {}): ActionInputs {
   return {
     version: "",
+    command: ANALYZE_COMMAND,
     githubToken: "github-secret",
     releaseToken: "",
     orgToken: "",
@@ -118,6 +122,11 @@ function inputs(overrides: Partial<ActionInputs> = {}): ActionInputs {
     aiApiKey: "",
     aiBaseUrl: "",
     logLevel: "",
+    analyzeOutcome: "",
+    dxApiBaseUrl: "",
+    dxApiToken: "",
+    telemetryMirrorUrl: "",
+    telemetryMirrorToken: "",
     ...overrides,
   };
 }
@@ -228,6 +237,29 @@ describe("readInputs", () => {
     expect(readInputs().version).toBe("v1.2.3");
   });
 
+  it("defaults the command to analyze", () => {
+    setInputs();
+    expect(readInputs().command).toBe(ANALYZE_COMMAND);
+  });
+
+  it("reads the telemetry command and inputs", () => {
+    setInputs({
+      command: " telemetry-emit ",
+      "analyze-outcome": " failure ",
+      "dx-api-base-url": " https://dx.example.com ",
+      "dx-api-token": "dx-secret",
+      "telemetry-mirror-url": " https://mirror.example.com ",
+      "telemetry-mirror-token": "mirror-secret",
+    });
+    const parsed = readInputs();
+    expect(parsed.command).toBe(TELEMETRY_EMIT_COMMAND);
+    expect(parsed.analyzeOutcome).toBe("failure");
+    expect(parsed.dxApiBaseUrl).toBe("https://dx.example.com");
+    expect(parsed.dxApiToken).toBe("dx-secret");
+    expect(parsed.telemetryMirrorUrl).toBe("https://mirror.example.com");
+    expect(parsed.telemetryMirrorToken).toBe("mirror-secret");
+  });
+
   it("treats only an exact 'true' as a boolean flag", () => {
     setInputs({ "dry-run": "true", verbose: "yes" });
     const parsed = readInputs();
@@ -244,12 +276,21 @@ describe("maskSecrets", () => {
         releaseToken: "release-secret",
         orgToken: "org-secret",
         aiApiKey: "ai-secret",
+        dxApiToken: "dx-secret",
+        telemetryMirrorToken: "mirror-secret",
       }),
     );
 
     expect(
       vi.mocked(core.setSecret).mock.calls.map(([value]) => value),
-    ).toEqual(["github-secret", "release-secret", "org-secret", "ai-secret"]);
+    ).toEqual([
+      "github-secret",
+      "release-secret",
+      "org-secret",
+      "ai-secret",
+      "dx-secret",
+      "mirror-secret",
+    ]);
   });
 
   it("skips empty secrets", () => {
@@ -285,6 +326,30 @@ describe("buildArgs", () => {
       "--log-level",
       "debug",
     ]);
+  });
+
+  it("builds telemetry emit args with the analyze outcome", () => {
+    expect(
+      buildArgs(
+        inputs({
+          command: TELEMETRY_EMIT_COMMAND,
+          analyzeOutcome: "failure",
+        }),
+      ),
+    ).toEqual(["telemetry", "emit", "--analyze-outcome", "failure"]);
+  });
+
+  it("omits the analyze outcome when empty", () => {
+    expect(buildArgs(inputs({ command: TELEMETRY_EMIT_COMMAND }))).toEqual([
+      "telemetry",
+      "emit",
+    ]);
+  });
+
+  it("rejects an unknown command", () => {
+    expect(() => buildArgs(inputs({ command: "publish" }))).toThrow(
+      "unsupported command 'publish'",
+    );
   });
 });
 
@@ -328,6 +393,60 @@ describe("buildChildEnv", () => {
 
     expect(env).not.toHaveProperty("INPUT_RELEASE-TOKEN");
     expect(JSON.stringify(env)).not.toContain("release-secret");
+  });
+});
+
+describe("buildSinkEnv", () => {
+  const base = {
+    PATH: "/usr/bin",
+    GITHUB_TOKEN: "ambient-github",
+    GH_TOKEN: "ambient-gh",
+    PR_TRIAGE_ORG_TOKEN: "ambient-org",
+    PR_TRIAGE_AI_API_KEY: "ambient-ai",
+    PR_TRIAGE_AI_BASE_URL: "https://ai.example.com",
+    GITHUB_EVENT_PATH: "/tmp/event.json",
+    GITHUB_RUN_ID: "123",
+    RUNNER_TEMP: "/tmp",
+    "INPUT_RELEASE-TOKEN": "release-secret",
+    "INPUT_DX-API-TOKEN": "ambient-dx-secret",
+  };
+
+  it("sets only the telemetry sink inputs and drops tokens", () => {
+    const env = buildSinkEnv(
+      inputs({
+        dxApiBaseUrl: "https://dx.example.com",
+        dxApiToken: "dx-secret",
+        telemetryMirrorUrl: "https://mirror.example.com",
+        telemetryMirrorToken: "mirror-secret",
+      }),
+      base,
+    );
+
+    expect(env.DX_API_BASE_URL).toBe("https://dx.example.com");
+    expect(env.DX_API_TOKEN).toBe("dx-secret");
+    expect(env.TELEMETRY_MIRROR_URL).toBe("https://mirror.example.com");
+    expect(env.TELEMETRY_MIRROR_TOKEN).toBe("mirror-secret");
+    expect(env.GITHUB_EVENT_PATH).toBe("/tmp/event.json");
+    expect(env.GITHUB_RUN_ID).toBe("123");
+    expect(env.RUNNER_TEMP).toBe("/tmp");
+    expect(env.PATH).toBe("/usr/bin");
+
+    expect(env).not.toHaveProperty("GITHUB_TOKEN");
+    expect(env).not.toHaveProperty("GH_TOKEN");
+    expect(env).not.toHaveProperty("PR_TRIAGE_ORG_TOKEN");
+    expect(env).not.toHaveProperty("PR_TRIAGE_AI_API_KEY");
+    expect(env).not.toHaveProperty("PR_TRIAGE_AI_BASE_URL");
+    expect(JSON.stringify(env)).not.toContain("ambient-");
+    expect(JSON.stringify(env)).not.toContain("release-secret");
+  });
+
+  it("deletes optional sink variables when their inputs are empty", () => {
+    const env = buildSinkEnv(inputs(), base);
+
+    expect(env).not.toHaveProperty("DX_API_BASE_URL");
+    expect(env).not.toHaveProperty("DX_API_TOKEN");
+    expect(env).not.toHaveProperty("TELEMETRY_MIRROR_URL");
+    expect(env).not.toHaveProperty("TELEMETRY_MIRROR_TOKEN");
   });
 });
 
@@ -603,5 +722,64 @@ describe("run", () => {
     );
     expect(mockedExec).not.toHaveBeenCalled();
     expect(core.warning).not.toHaveBeenCalled();
+  });
+
+  it("runs telemetry emit with the sink-only environment", async () => {
+    setInputs({
+      command: TELEMETRY_EMIT_COMMAND,
+      "analyze-outcome": "failure",
+      "github-token": "github-secret",
+      "dx-api-base-url": "https://dx.example.com",
+      "dx-api-token": "dx-secret",
+      "telemetry-mirror-url": "https://mirror.example.com",
+      "telemetry-mirror-token": "mirror-secret",
+    });
+    usePublicDownloads();
+    mockExecRuns({ telemetry: 0 });
+
+    await run();
+
+    expect(execCommands()).toEqual(["telemetry"]);
+    expect(mockedExec).toHaveBeenCalledWith(
+      BIN_PATH,
+      ["telemetry", "emit", "--analyze-outcome", "failure"],
+      {
+        env: expect.objectContaining({
+          DX_API_BASE_URL: "https://dx.example.com",
+          DX_API_TOKEN: "dx-secret",
+          TELEMETRY_MIRROR_URL: "https://mirror.example.com",
+          TELEMETRY_MIRROR_TOKEN: "mirror-secret",
+        }),
+        ignoreReturnCode: true,
+      },
+    );
+    const env = mockedExec.mock.calls[0][2]?.env ?? {};
+    expect(env).not.toHaveProperty("GITHUB_TOKEN");
+    expect(core.setFailed).not.toHaveBeenCalled();
+  });
+
+  it("fails the step when telemetry emit exits non-zero", async () => {
+    setInputs({ command: TELEMETRY_EMIT_COMMAND });
+    usePublicDownloads();
+    mockExecRuns({ telemetry: 2 });
+
+    await run();
+
+    expect(execCommands()).toEqual(["telemetry"]);
+    expect(core.setFailed).toHaveBeenCalledWith(
+      "pr-triage telemetry emit exited with code 2",
+    );
+  });
+
+  it("fails before installing an unknown command", async () => {
+    setInputs({ command: "publish" });
+
+    await run();
+
+    expect(core.setFailed).toHaveBeenCalledWith(
+      expect.stringContaining("unsupported command 'publish'"),
+    );
+    expect(mockedDownloadTool).not.toHaveBeenCalled();
+    expect(mockedExec).not.toHaveBeenCalled();
   });
 });

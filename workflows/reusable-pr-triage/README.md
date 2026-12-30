@@ -45,6 +45,8 @@ jobs:
     uses: smartcontractkit/.github/.github/workflows/reusable-pr-triage.yml@reusable-pr-triage/v0
     secrets:
       PR_TRIAGE_AI_API_KEY: ${{ secrets.PR_TRIAGE_AI_API_KEY }}
+      DX_API_TOKEN: ${{ secrets.DX_API_TOKEN }}
+      TELEMETRY_MIRROR_TOKEN: ${{ secrets.TELEMETRY_MIRROR_TOKEN }}
 ```
 
 The calling job must grant every permission the workflow declares, including
@@ -63,12 +65,29 @@ reusable workflow cannot request more than its caller grants.
 | `no-ai`                  | boolean | `false`             | Skip the optional AI semantic request.                                                            |
 | `ai-base-url`            | string  | `""`                | Provider endpoint for AI semantic signals. Empty uses the CLI default.                            |
 | `log-level`              | string  | `""`                | Diagnostic log level (`debug`, `info`, `warn`, `error`, `disabled`).                              |
+| `telemetry`              | boolean | `true`              | Emit the pr-triage usage record after analyze. Set `false` if the caller emits its own.           |
 
 ## Secrets
 
-| Secret                 | Required | Description                                            |
-| ---------------------- | -------- | ------------------------------------------------------ |
-| `PR_TRIAGE_AI_API_KEY` | no       | Provider API key for the optional AI semantic signals. |
+| Secret                   | Required | Description                                                                              |
+| ------------------------ | -------- | ---------------------------------------------------------------------------------------- |
+| `PR_TRIAGE_AI_API_KEY`   | no       | Provider API key for the optional AI semantic signals.                                   |
+| `DX_API_TOKEN`           | no       | Bearer token for GetDX usage telemetry; pair with variable `DX_API_BASE_URL`.            |
+| `TELEMETRY_MIRROR_TOKEN` | no       | Optional bearer token for the mirror webhook; pair with variable `TELEMETRY_MIRROR_URL`. |
+
+## Usage telemetry
+
+After `analyze`, the workflow calls the `pr-triage` action again with
+`command: telemetry-emit`, `if: always()`, and `continue-on-error: true`. It
+reads the caller's `DX_API_BASE_URL` and `TELEMETRY_MIRROR_URL` repository
+variables and forwards the optional `DX_API_TOKEN` and `TELEMETRY_MIRROR_TOKEN`
+secrets to the sink-only emit step. Without the GetDX pair, emit logs a warning
+that the sink is disabled and the job stays green. Requires a `pr-triage`
+release with `telemetry emit` (v0.0.5 or newer).
+
+Set the `telemetry` input to `false` when the caller already emits its own usage
+record for the same run, such as the panoptikon review workflow. The emit step
+is then skipped completely: no local record, warning, or sink delivery.
 
 ## Outputs
 
