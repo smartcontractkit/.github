@@ -1,5 +1,14 @@
 # reusable-dependabump
 
+## 2.4.0
+
+### Minor Changes
+
+- [#1843](https://github.com/smartcontractkit/.github/pull/1843)
+  [`956266d`](https://github.com/smartcontractkit/.github/commit/956266d33c60463bb58565c1a607262121ef0ff0)
+  Thanks [@makramkd](https://github.com/makramkd)! - Add an optional `pr-title`
+  input for customizing the pull request title. It defaults to `dependabump`.
+
 ## 2.3.1
 
 ### Patch Changes
