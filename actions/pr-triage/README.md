@@ -109,11 +109,15 @@ job. It reuses the run and report files the analyze step wrote and forwards
   with:
     command: telemetry-emit
     analyze-outcome: ${{ steps.triage.outcome }}
+    release-token: ${{ secrets.PR_TRIAGE_RELEASE_READ_TOKEN }}
     dx-api-base-url: ${{ vars.DX_API_BASE_URL }}
     dx-api-token: ${{ secrets.DX_API_TOKEN }}
     telemetry-mirror-url: ${{ vars.TELEMETRY_MIRROR_URL }}
     telemetry-mirror-token: ${{ secrets.TELEMETRY_MIRROR_TOKEN }}
 ```
+
+Pass the same `release-token` as the analyze step while
+`smartcontractkit/pr-triage` is private; see [Tokens](#tokens).
 
 The emit child gets only the sink environment and the metadata `telemetry emit`
 reads. It drops `GITHUB_TOKEN`, `GH_TOKEN`, `PR_TRIAGE_ORG_TOKEN`,
