@@ -15,6 +15,11 @@ on:
       post-bump-command:
         required: false
         type: string
+      pr-title:
+        description: Title of the pull request.
+        required: false
+        type: string
+        default: 'dependabump'
       runs-on:
         description: |
           Runner label. Use a larger runner when tidying every module does not fit
@@ -173,7 +178,7 @@ jobs:
         with:
           branch: bot/dependabump
           commit-message: "bump dependencies"
-          title: "dependabump"
+          title: ${{ inputs.pr-title }}
           body-path: ${{ runner.temp }}/pr-body.md
           sign-commits: true
         continue-on-error: true

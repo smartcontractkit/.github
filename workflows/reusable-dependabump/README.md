@@ -9,6 +9,16 @@ bump with the severity that triggered it, the module path, the fixed version,
 and the advisory. The Slack notification gives the bump counts by severity, and
 the per-dependency list is posted as a thread reply to keep the channel quiet.
 
+## Pull request title
+
+The optional `pr-title` input defaults to `dependabump`. Set it in the calling
+job's `with` block to use a Conventional Commit title.
+
+```yaml
+with:
+  pr-title: "chore(deps): bump vulnerable dependencies"
+```
+
 ## Severity
 
 The `severity` input is a comma-separated allowlist of Dependabot alert
