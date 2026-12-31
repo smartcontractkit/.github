@@ -1,5 +1,23 @@
 # reusable-pr-triage
 
+## 0.4.0
+
+### Minor Changes
+
+- [#1845](https://github.com/smartcontractkit/.github/pull/1845)
+  [`af4c70f`](https://github.com/smartcontractkit/.github/commit/af4c70f5301c428a888d8e96f0a0c6c84f724ada)
+  Thanks [@kalverra](https://github.com/kalverra)! - Add a `command` input and
+  telemetry inputs to the `pr-triage` action, and run `pr-triage telemetry emit`
+  after analysis in `reusable-pr-triage` with `if: always()` and
+  `continue-on-error: true`. The emit child receives only the telemetry sink
+  environment. The workflow's new `telemetry` input (default `true`) lets a
+  caller that already emits its own usage record for the same run, such as
+  panoptikon, skip the emit step. Requires a `pr-triage` release with
+  `telemetry emit` (v0.0.5 or newer). Set `DX_API_BASE_URL` and
+  `TELEMETRY_MIRROR_URL` repository variables and pass `DX_API_TOKEN` and
+  `TELEMETRY_MIRROR_TOKEN` secrets to deliver usage records; without them emit
+  warns and the job stays green.
+
 ## 0.3.1
 
 ### Patch Changes
